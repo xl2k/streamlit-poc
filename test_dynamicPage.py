@@ -6,16 +6,20 @@ from functools import partial
 
 
 
-def generate_callable():
-    unique_id = uuid.uuid4()
+def generate_callable(about_page, page_title):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     def dynamic_page():
-        st.title("Dynamic Page")
-        st.write(f"Unique ID: {unique_id}")
+        st.title("Dynamic Page {page_title}")
+        st.write(f"Page Title: {page_title}")
         st.write(f"Generated at: {timestamp}")
-
-    dynamic_page.__name__ = f"page_{unique_id.hex}"
+        if st.button("Close", key=f"close_{page_title}"):
+            for i, page in enumerate(st.session_state.pages):
+                if page.title == page_title:
+                    st.session_state.pages.pop(i)
+                    st.switch_page(about_page)
+                    break
+    dynamic_page.__name__ = f"{page_title}"
     return dynamic_page
 
 # Main app logic
@@ -30,7 +34,8 @@ if 'pages' not in st.session_state:
 
 if st.button("Create and Navigate to Dynamic Page"):
 
-    new_page = st.Page(generate_callable()) 
+    page_title = f"page_{uuid.uuid4().hex}"
+    new_page = st.Page(generate_callable(about, page_title), title=page_title) 
     st.session_state.pages.append(new_page)
     st.switch_page(new_page)
 
@@ -43,4 +48,3 @@ menu= {
 pg = st.navigation(menu)
 
 pg.run()
-
